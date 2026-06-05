@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全能工具导航</title>
+<style>
+  :root{
+    --blue:#0066cc; --blue-focus:#0071e3;
+    --ink:#1d1d1f; --muted:#6e6e73; --muted2:#86868b;
+    --canvas:#ffffff; --parchment:#f5f5f7; --pearl:#fafafc;
+    --hairline:#e0e0e0; --divider:#f0f0f0;
+    --nav-h:48px; --sub-h:66px;
+    --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Inter,"PingFang SC","Microsoft YaHei",Roboto,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--sans);background:var(--parchment);color:var(--ink);
+    line-height:1.47;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+  /* 顶部黑色全局导航 */
+  .global-nav{position:sticky;top:0;z-index:100;height:var(--nav-h);background:#000;color:#fff;
+    display:flex;align-items:center;justify-content:space-between;padding:0 22px}
+  .global-nav .brand{font-size:15px;font-weight:600;letter-spacing:-.2px;display:flex;align-items:center;gap:8px}
+  .global-nav .brand .mark{font-size:16px}
+  .global-nav .meta{font-size:12px;color:#a1a1a6;letter-spacing:-.12px}
+
+  /* 磨砂子导航：常驻搜索 */
+  .sub-nav{position:sticky;top:var(--nav-h);z-index:90;height:var(--sub-h);
+    background:rgba(245,245,247,.82);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+    border-bottom:1px solid var(--hairline);display:flex;align-items:center;gap:16px;padding:0 22px}
+  .sub-nav .title{font-size:21px;font-weight:600;letter-spacing:-.3px;white-space:nowrap}
+  .search{position:relative;flex:1;max-width:560px;margin:0 auto}
+  .search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted2)}
+  .search input{width:100%;height:44px;padding:0 40px 0 44px;border-radius:9999px;
+    border:1px solid rgba(0,0,0,.08);background:var(--canvas);color:var(--ink);
+    font-size:16px;font-family:var(--sans);letter-spacing:-.2px;outline:none;transition:border-color .15s,box-shadow .15s}
+  .search input::placeholder{color:var(--muted2)}
+  .search input:focus{border-color:var(--blue-focus);box-shadow:0 0 0 3px rgba(0,113,227,.18)}
+  .search .clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;
+    border:none;background:transparent;color:var(--muted2);font-size:18px;cursor:pointer;border-radius:50%;display:none;line-height:1}
+  .search .clear:hover{background:rgba(0,0,0,.06);color:var(--ink)}
+  .search .kbd{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted2);
+    border:1px solid var(--hairline);border-radius:5px;padding:2px 7px;background:var(--pearl)}
+
+  /* 主体：左侧栏 + 内容 */
+  .shell{display:flex;gap:32px;max-width:1440px;margin:0 auto;padding:28px 22px 80px}
+  .side{width:212px;flex:0 0 212px;position:sticky;top:calc(var(--nav-h) + var(--sub-h) + 16px);
+    align-self:flex-start;max-height:calc(100vh - var(--nav-h) - var(--sub-h) - 32px);overflow-y:auto;
+    scrollbar-width:thin;padding-right:4px}
+  .side h4{font-size:12px;font-weight:600;letter-spacing:-.12px;color:var(--muted2);text-transform:uppercase;margin:0 0 8px 12px}
+  .side a{display:flex;align-items:center;justify-content:space-between;gap:8px;text-decoration:none;
+    color:var(--ink);font-size:13.5px;letter-spacing:-.2px;padding:7px 12px;border-radius:9999px;
+    transition:background .12s,color .12s;cursor:pointer}
+  .side a .n{font-size:11px;color:var(--muted2);font-variant-numeric:tabular-nums}
+  .side a:hover{background:rgba(0,0,0,.05)}
+  .side a.active{background:var(--blue);color:#fff}
+  .side a.active .n{color:rgba(255,255,255,.8)}
+  .side a.dim{opacity:.32}
+
+  .content{flex:1;min-width:0}
+  .section{scroll-margin-top:calc(var(--nav-h) + var(--sub-h) + 20px);margin-bottom:44px}
+  .sec-title{font-size:24px;font-weight:600;letter-spacing:-.4px;margin-bottom:18px;display:flex;align-items:baseline;gap:10px}
+  .sec-title .cnt{font-size:13px;font-weight:400;color:var(--muted2);letter-spacing:-.2px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:16px}
+  .card{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink);
+    background:var(--canvas);border:1px solid var(--hairline);border-radius:18px;padding:16px 18px;
+    transition:border-color .15s,transform .1s}
+  .card:hover{border-color:#c7c7cc}
+  .card:active{transform:scale(.97)}
+  .card .name{font-weight:600;font-size:15px;letter-spacing:-.3px;display:flex;align-items:center;gap:8px;line-height:1.3}
+  .card .name .ico{font-size:16px;flex:0 0 auto}
+  .card .name img.ico{width:18px;height:18px;border-radius:4px;object-fit:contain;background:var(--pearl)}
+  .card .name .ico.emo{width:auto;height:auto;background:none;line-height:1}
+  .card .name .t{overflow:hidden;text-overflow:ellipsis}
+  .card:hover .name{color:var(--blue)}
+  .card .desc{font-size:13px;color:var(--muted);letter-spacing:-.16px;line-height:1.4}
+  .card .host{font-size:12px;color:var(--muted2);letter-spacing:-.12px;margin-top:auto;padding-top:6px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  .empty{display:none;text-align:center;color:var(--muted);padding:80px 0;font-size:17px;letter-spacing:-.2px}
+  footer{background:var(--parchment);border-top:1px solid var(--hairline);color:var(--muted);
+    font-size:12px;letter-spacing:-.12px;text-align:center;padding:40px 22px;line-height:1.8}
+  footer b{color:var(--ink)}
+
+  .totop{position:fixed;right:24px;bottom:24px;width:44px;height:44px;border-radius:50%;border:1px solid var(--hairline);
+    background:var(--canvas);color:var(--ink);font-size:18px;cursor:pointer;display:none;align-items:center;justify-content:center;
+    box-shadow:0 4px 16px rgba(0,0,0,.1);z-index:80}
+  .totop.show{display:flex}
+
+  @media (max-width:900px){
+    .side{display:none}
+    .search{margin:0}
+    .sub-nav .title{display:none}
+  }
+  @media (max-width:560px){
+    .grid{grid-template-columns:1fr}
+    .search .kbd{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="global-nav">
+  <span class="brand"><span class="mark">🧭</span>全能工具导航</span>
+  <span class="meta"><b id="total">0</b> 个站点 · <span id="shown">0</span> 个分类</span>
+</div>
+
+<div class="sub-nav">
+  <span class="title">工具导航</span>
+  <div class="search">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <input id="q" type="search" placeholder="搜索工具名称 / 描述 / 网址" autocomplete="off">
+    <button class="clear" id="clear" title="清除">×</button>
+    <span class="kbd" id="kbd">/</span>
+  </div>
+</div>
+
+<div class="shell">
+  <aside class="side"><h4>分类</h4><nav id="side"></nav></aside>
+  <div class="content">
+    <main id="main"></main>
+    <div class="empty" id="empty">没有找到匹配的工具</div>
+  </div>
+</div>
+
+<button class="totop" id="totop" title="回到顶部">↑</button>
+
+<footer>共 <b id="total2">0</b> 个站点 · 链接来自原始收藏，名称与地址完整保留<br>含个人后台/登录态入口，请勿公开部署 · 设计风格参考 Apple Design</footer>
+
+<script>
+const DATA = [
+  {
+    t: "Google 生态导航",
+    items: [
+      {
+        n: "Google Gemini",
+        u: "https://gemini.google.com/",
+        i: "✦"
+      },
+      {
+        n: "Chatgpt",
+        u: "https://chatgpt.com/",
+        i: "✦"
+      },
+      {
+        n: "Google",
+        u: "https://www.google.com/",
+        i: "🔍"
+      },
+      {
+        n: "Google Drive",
+        u: "https://drive.google.com/",
+        i: "📁"
+      },
+      {
+        n: "Google Search Console",
+        u: "https://search.google.com/search-console",
+        i: "📈"
+      },
+      {
+        n: "PageSpeed Insights",
+        u: "https://pagespeed.web.dev/",
+        i: "⚡"
+      },
+      {
+        n: "Google Analytics",
+        u: "https://analytics.google.com/",
+        i: "📊"
+      },
+      {
+        n: "Google Tag Manager",
+        u: "https://tagmanager.google.com/",
+        i: "🏷️"
+      },
+      {
+        n: "Google Trends",
+        u: "https://trends.google.com/",
+        i: "🔥"
+      },
+      {
+        n: "NotebookLM",
+        u: "https://notebooklm.google.com/",
+        i: "📓"
+      },
+      {
+        n: "Google AI Studio",
+        u: "https://aistudio.google.com/",
+        i: "🛠️"
+      },
+      {
+        n: "Google 表格",
+        u: "https://docs.google.com/spreadsheets/",
+        i: "📅"
+      },
+      {
+        n: "Google 网站",
+        u: "https://sites.google.com/",
+        i: "🌐"
+      },
+      {
+        n: "Google 文档",
+        u: "https://docs.google.com/",
+        i: "📄"
+      }
+    ]
+  },
+  {
+    t: "营销与 SEO",
+    items: [
+      {
+        n: "Valentin.app",
+        u: "https://valentin.app/",
+        i: "🔗",
+        d: "营销工具/效率应用"
+      },
+      {
+        n: "Keyword.io",
+        u: "https://www.keyword.io/",
+        i: "🔗",
+        d: "关键词研究分析"
+      },
+      {
+        n: "DataTool",
+        u: "https://www.datatool.vip/",
+        i: "🔗",
+        d: "数据抓取/分析"
+      },
+      {
+        n: "AffPaying",
+        u: "https://www.affpaying.com/",
+        i: "🔗",
+        d: "联盟营销平台目录"
+      },
+      {
+        n: "OfferVault",
+        u: "https://offervault.com/",
+        i: "🔗",
+        d: "联盟营销offer数据库"
+      },
+      {
+        n: "广告资料库 (FB Ad Library)",
+        u: "https://www.facebook.com/ads/library/?active_status=active&ad_type=political_and_issue_ads&country=CN&is_targeted_country=false&media_type=all",
+        i: "📚",
+        d: "Facebook 广告资料库"
+      },
+      {
+        n: "007TG 全球社交流量导航",
+        u: "https://007tg.com/",
+        i: "🧭",
+        d: "FB/WhatsApp/LINE 引流导航"
+      },
+      {
+        n: "Affiliate导航 (东半球)",
+        u: "https://123.cuihuanghuang.com/",
+        i: "🧭",
+        d: "Affiliate Marketing 导航"
+      },
+      {
+        n: "Affnav",
+        u: "https://www.affnav.com/",
+        i: "🧭",
+        d: "Affiliate专属导航"
+      },
+      {
+        n: "Alexzk 赚客导航",
+        u: "https://alexzk.com/",
+        i: "🧭"
+      },
+      {
+        n: "HUIXIANGSEO",
+        u: "https://huixiangseo.com/seo/",
+        i: "📈",
+        d: "外贸独立站 Elementor 教程"
+      },
+      {
+        n: "SinoClick",
+        u: "https://business.sinoclick.com/",
+        i: "📢"
+      },
+      {
+        n: "Cashbackholic",
+        u: "https://cashbackholic.com/",
+        i: "💵",
+        d: "返现/优惠信息聚合"
+      }
+    ]
+  },
+  {
+    t: "AI 工具与平台",
+    items: [
+      {
+        n: "AI Short",
+        u: "https://www.aishort.top/",
+        i: "🤖",
+        d: "提示词网站"
+      },
+      {
+        n: "New chat - Claude",
+        u: "https://claude.ai/new",
+        i: "✦"
+      },
+      {
+        n: "DeepSeek",
+        u: "https://chat.deepseek.com/",
+        i: "✦"
+      },
+      {
+        n: "Grok / X",
+        u: "https://x.com/i/grok",
+        i: "✦"
+      },
+      {
+        n: "Grok",
+        u: "https://grok.com/",
+        i: "✦"
+      },
+      {
+        n: "Manus",
+        u: "https://manus.im/",
+        i: "🤖"
+      },
+      {
+        n: "MiniMax",
+        u: "https://chat.minimaxi.com/",
+        i: "🤖",
+        d: "AI 智能助手"
+      },
+      {
+        n: "Franklin AI Prompts",
+        u: "https://franklineh.com/",
+        i: "📝"
+      },
+      {
+        n: "ImagePrompt",
+        u: "https://imageprompt.org/zh/image-to-prompt",
+        i: "🖼️",
+        d: "图片→AI提示词"
+      },
+      {
+        n: "Deepfakes Web",
+        u: "https://deepfakesweb.com/",
+        i: "🎭",
+        d: "在线深度换脸"
+      },
+      {
+        n: "TopView AI 数字人",
+        u: "https://www.topview.ai/",
+        i: "🎬",
+        d: "AI 视频/数字人带货"
+      },
+      {
+        n: "WaytoAGI",
+        u: "https://www.waytoagi.com/zh",
+        i: "🧠",
+        d: "通往AGI学习资源"
+      },
+      {
+        n: "ClickBit AI",
+        u: "https://clickbit.ai/",
+        i: "🕶️",
+        d: "链接伪装/斗篷"
+      },
+      {
+        n: "SpinXO",
+        u: "https://spinxo.com/",
+        i: "🔤",
+        d: "AI用户名/社交生成"
+      },
+      {
+        n: "豆包",
+        u: "https://www.doubao.com/",
+        i: "🥜"
+      },
+      {
+        n: "通义千问",
+        u: "https://tongyi.aliyun.com/",
+        i: "🧠"
+      },
+      {
+        n: "AudTools",
+        u: "https://www.audtools.com/",
+        i: "🎧"
+      },
+      {
+        n: "AllAPI Store",
+        u: "https://allapi.store/",
+        i: "🔌"
+      },
+      {
+        n: "VectorEngine API",
+        u: "https://api.vectorengine.ai/",
+        i: "📐"
+      },
+      {
+        n: "n8n 文档",
+        u: "https://docs.n8n.io/",
+        i: "⚙️"
+      },
+      {
+        n: "KIE Market",
+        u: "https://kie.ai/market",
+        i: "🏪"
+      },
+      {
+        n: "Open WebUI (ask.usd.fan)",
+        u: "https://ask.usd.fan/",
+        i: "💬"
+      },
+      {
+        n: "ChatShare 选择服务",
+        u: "https://node3.chatshare.biz/list",
+        i: "🔗"
+      },
+      {
+        n: "银河录像局 (合租)",
+        u: "https://nf.video/",
+        i: "🎞️",
+        d: "次世代合租平台"
+      },
+      {
+        n: "相机翻译",
+        u: "https://www.xiangjifanyi.com/",
+        i: "📷"
+      },
+      {
+        n: "Apify Store",
+        u: "https://console.apify.com/store-search?category=AUTOMATION",
+        i: "🕷️"
+      }
+    ]
+  },
+  {
+    t: "AI 创作 / 建站",
+    items: [
+      {
+        n: "Ideogram",
+        u: "https://ideogram.ai/t/explore",
+        i: "🖼️",
+        d: "AI 图像生成"
+      },
+      {
+        n: "uBrand AI 社交图",
+        u: "https://www.ubrand.com/ai-social-post",
+        i: "🖼️"
+      },
+      {
+        n: "Framer",
+        u: "https://framer.com/",
+        i: "🌐",
+        d: "AI 网页设计"
+      },
+      {
+        n: "Stitch - Design with AI",
+        u: "https://stitch.withgoogle.com/",
+        i: "🧵"
+      },
+      {
+        n: "Claude＋Stitch 2.0 教学",
+        u: "https://docs.google.com/document/d/1Rkly_dFQI9w4TtWdQ0l7qg7vKmM49HUvDAXKjtg28ok/edit?tab=t.faag719twluq",
+        i: "📄"
+      },
+      {
+        n: "Zeemo Workspace",
+        u: "https://zeemo.ai/workspace",
+        i: "🎬",
+        d: "AI 字幕/视频"
+      },
+      {
+        n: "MEGA 网盘",
+        u: "https://mega.nz/fm/rv4QiZ4Q",
+        i: "☁️"
+      }
+    ]
+  },
+  {
+    t: "AI 广告文案专家 (ChatGPTs)",
+    items: [
+      {
+        n: "情绪化长文案生成",
+        u: "https://chatgpt.com/g/g-695b0210a03c81919f208f09d046cfd0-emotional-long-form-primary-text-generator",
+        i: "📝"
+      },
+      {
+        n: "研究型长文案生成",
+        u: "https://chatgpt.com/g/g-695b0ea6bf648191bd131742c33c6d67-research-style-long-form-primary-text-generator",
+        i: "🔬"
+      },
+      {
+        n: "医疗发现类长文案",
+        u: "https://chatgpt.com/g/g-695b1c1fac8c8191b96cc057ed96f7f3-medical-discovery-long-form-primary-text-generator",
+        i: "🩺"
+      },
+      {
+        n: "文案配图生成器",
+        u: "https://chatgpt.com/g/g-695cd6b42a548191b605401a4405d725-image-generator-from-long-form-text",
+        i: "🖼️"
+      },
+      {
+        n: "品牌竞价广告生成",
+        u: "https://chatgpt.com/g/g-695b2b6d001c8191816510c3c481f864-brand-bidding-ad-copy-generator",
+        i: "💰"
+      },
+      {
+        n: "列表式广告文案",
+        u: "https://chatgpt.com/g/g-695b2db993c481918085ab7bcda7f4ea-listicle-ads-architect",
+        i: "📋"
+      },
+      {
+        n: "原生广告生成器",
+        u: "https://chatgpt.com/g/g-6886d36abb988191942d3dc6b0b627ad-native-adgenius",
+        i: "📰"
+      }
+    ]
+  },
+  {
+    t: "社交媒体平台",
+    items: [
+      {
+        n: "Facebook",
+        u: "https://www.facebook.com/",
+        i: "🔵"
+      },
+      {
+        n: "Instagram",
+        u: "https://www.instagram.com/",
+        i: "📷"
+      },
+      {
+        n: "TikTok",
+        u: "https://www.tiktok.com/",
+        i: "🎵"
+      },
+      {
+        n: "Pinterest",
+        u: "https://www.pinterest.com/",
+        i: "📌"
+      },
+      {
+        n: "Quora",
+        u: "https://www.quora.com/",
+        i: "❓"
+      },
+      {
+        n: "X (Twitter)",
+        u: "https://x.com/",
+        i: "𝕏"
+      },
+      {
+        n: "X - nia menendez",
+        u: "https://x.com/NMenendez29727",
+        i: "𝕏",
+        d: "个人账号"
+      },
+      {
+        n: "Discord",
+        u: "https://discord.com/",
+        i: "👾"
+      },
+      {
+        n: "Reddit",
+        u: "https://www.reddit.com/",
+        i: "🧡"
+      },
+      {
+        n: "小红书",
+        u: "https://www.xiaohongshu.com/",
+        i: "📕"
+      },
+      {
+        n: "Bilibili",
+        u: "https://www.bilibili.com/",
+        i: "🅱️"
+      },
+      {
+        n: "抖音",
+        u: "https://www.douyin.com/",
+        i: "🎵"
+      },
+      {
+        n: "快手",
+        u: "https://kuaishou.cn/",
+        i: "📱"
+      },
+      {
+        n: "微博",
+        u: "https://weibo.com/",
+        i: "🐦"
+      },
+      {
+        n: "知乎",
+        u: "https://www.zhihu.com/",
+        i: "❓"
+      },
+      {
+        n: "6vdy 电影",
+        u: "https://www.6vdy.org/",
+        i: "🎬"
+      },
+      {
+        n: "化龙巷",
+        u: "http://www.hualongxiang.com/",
+        i: "🏘️"
+      }
+    ]
+  },
+  {
+    t: "FB 账户管理",
+    items: [
+      {
+        n: "业务支持中心",
+        u: "https://www.facebook.com/business-support-home/?source=leg_aq",
+        i: "🛟"
+      },
+      {
+        n: "Meta 政策及信息公示平台",
+        u: "https://transparency.meta.com/zh-cn/",
+        i: "📋"
+      },
+      {
+        n: "Meta - StatusGator",
+        u: "https://statusgator.com/monitors/165486",
+        i: "📡",
+        d: "Meta 服务状态监控"
+      },
+      {
+        n: "FB 账号找回",
+        u: "https://www.facebook.com/hacked",
+        i: "🔑",
+        d: "被盗/封禁申诉入口"
+      }
+    ]
+  },
+  {
+    t: "论坛社区",
+    items: [
+      {
+        n: "VeryFB",
+        u: "https://veryfb.com/",
+        i: "💬",
+        d: "每天必上的 Facebook 论坛"
+      },
+      {
+        n: "AffiliateFix",
+        u: "https://www.affiliatefix.com/",
+        i: "💬",
+        d: "联盟营销论坛"
+      },
+      {
+        n: "AffLift",
+        u: "https://afflift.com/",
+        i: "💬",
+        d: "Affiliate进阶社区"
+      },
+      {
+        n: "affLIFT 论坛/电梯",
+        u: "https://afflift.com/f/",
+        i: "💬",
+        d: "Affiliate Marketing Forum"
+      },
+      {
+        n: "DoingFB",
+        u: "https://doingfb.com/",
+        i: "💬",
+        d: "聚焦FB·谷歌·TikTok交流"
+      },
+      {
+        n: "USD.fan 专注赚美金",
+        u: "https://usd.fan/",
+        i: "💬",
+        d: "网赚/美元社区"
+      },
+      {
+        n: "BlackHatWorld",
+        u: "https://www.blackhatworld.com/",
+        i: "💬",
+        d: "著名黑帽SEO论坛"
+      },
+      {
+        n: "CPA.RIP/facebook",
+        u: "https://cpa.rip/tag/facebook/",
+        i: "💬",
+        d: "CPA专题/facebook版块"
+      },
+      {
+        n: "知否 (MediaBuyAI)",
+        u: "https://mediabuyai.com/",
+        i: "💬",
+        d: "干货交流论坛"
+      },
+      {
+        n: "Income Leone",
+        u: "https://incomeleone.com/",
+        i: "💬"
+      }
+    ]
+  },
+  {
+    t: "联盟营销后台 (Affiliate)",
+    items: [
+      {
+        n: "NeoBux",
+        u: "https://www.neobux.com/",
+        i: "💰",
+        d: "Paid Ads/Surveys/Tasks"
+      },
+      {
+        n: "Wedebeek",
+        u: "https://wedebeek.com/",
+        i: "📊",
+        d: "Finance/Loan/Credit Offers"
+      },
+      {
+        n: "GiddyUp",
+        u: "https://giddyup.io/",
+        i: "📊"
+      },
+      {
+        n: "Trustpilot",
+        u: "https://www.trustpilot.com/",
+        i: "⭐",
+        d: "客户评价平台"
+      }
+    ]
+  },
+  {
+    t: "设计创意 / LOGO",
+    items: [
+      {
+        n: "Canva",
+        u: "https://www.canva.com/",
+        i: "🎨",
+        d: "在线平面设计/模板"
+      },
+      {
+        n: "即时设计 / GhostCut 鬼手剪辑",
+        u: "https://cn.jollytoday.com/",
+        i: "🎨",
+        d: "UI设计协作 / 视频翻译去字幕"
+      },
+      {
+        n: "Aspose炫酷字体",
+        u: "https://products.aspose.app/font/zh/fancy-text",
+        i: "🔤",
+        d: "花式字体/文本生成"
+      },
+      {
+        n: "在线花体英文转换",
+        u: "https://www.lddgo.net/string/letter",
+        i: "𝒯"
+      },
+      {
+        n: "Photopea",
+        u: "https://www.photopea.com/",
+        i: "🖌️",
+        d: "在线PS (图片编辑)"
+      },
+      {
+        n: "coolors.co",
+        u: "https://coolors.co/",
+        i: "🎨",
+        d: "网站配色生成"
+      },
+      {
+        n: "Color Hunt",
+        u: "https://colorhunt.co/",
+        i: "🎨",
+        d: "网站配色方案"
+      },
+      {
+        n: "LogoMaker",
+        u: "https://www.logomaker.com/get-started",
+        i: "🅰️",
+        d: "免费 LOGO 制作"
+      },
+      {
+        n: "Looka",
+        u: "https://looka.com/",
+        i: "🅰️",
+        d: "LOGO 与品牌设计"
+      }
+    ]
+  },
+  {
+    t: "图片处理",
+    items: [
+      {
+        n: "Remove.bg",
+        u: "https://www.remove.bg/",
+        i: "🖼️",
+        d: "一键去除背景"
+      },
+      {
+        n: "iLoveIMG",
+        u: "https://www.iloveimg.com/",
+        i: "🖼️",
+        d: "压缩/调整/转换图片"
+      },
+      {
+        n: "Photopea",
+        u: "https://www.photopea.com/",
+        i: "🖌️",
+        d: "在线PS (备选)"
+      },
+      {
+        n: "Squoosh",
+        u: "https://squoosh.app/",
+        i: "🗜️",
+        d: "图片压缩"
+      },
+      {
+        n: "TinyPNG",
+        u: "https://tinypng.com/",
+        i: "🗜️",
+        d: "压缩 AVIF/WebP/PNG/JPEG"
+      },
+      {
+        n: "Bigjpg (无损放大)",
+        u: "https://bigjpg.com/",
+        i: "🔍",
+        d: "AI 超分辨率放大"
+      },
+      {
+        n: "CodeFormer (修复模糊照片)",
+        u: "https://huggingface.co/spaces/sczhou/CodeFormer",
+        i: "🛠️"
+      },
+      {
+        n: "Remove Metadata",
+        u: "https://www.remove-metadata.com/",
+        i: "🧹",
+        d: "删除图片元数据"
+      },
+      {
+        n: "ImagePrompt (图转提示词)",
+        u: "https://imageprompt.org/zh/image-to-prompt",
+        i: "🖼️"
+      }
+    ]
+  },
+  {
+    t: "视频处理 / 下载",
+    items: [
+      {
+        n: "GetYarn",
+        u: "https://getyarn.io/",
+        i: "🎬",
+        d: "电影台词GIF/剪辑"
+      },
+      {
+        n: "VideoCandy",
+        u: "https://videocandy.com/",
+        i: "🎬",
+        d: "简单视频编辑/特效"
+      },
+      {
+        n: "Online Video Cutter",
+        u: "https://online-video-cutter.com/cn/resize-video",
+        i: "✂️",
+        d: "在线裁剪/调整尺寸"
+      },
+      {
+        n: "FreeConvert",
+        u: "https://www.freeconvert.com/zh/video-compressor",
+        i: "🔄",
+        d: "视频压缩/格式转换"
+      },
+      {
+        n: "修改视频/图片 MD5 (StrErr)",
+        u: "https://www.strerr.com/cn/md5_edit.html",
+        i: "🔑"
+      },
+      {
+        n: "SnapTik",
+        u: "https://snaptik.kim/zh/",
+        i: "📥",
+        d: "TikTok视频无水印"
+      },
+      {
+        n: "AddYouTube",
+        u: "https://addyoutube.com/",
+        i: "📥",
+        d: "YouTube视频下载"
+      },
+      {
+        n: "SaveClip",
+        u: "https://saveclip.app/zh-cn",
+        i: "📥",
+        d: "社交视频下载"
+      },
+      {
+        n: "FDownLoader",
+        u: "https://fdownloader.net/zh-cn",
+        i: "📥",
+        d: "Facebook视频下载器"
+      },
+      {
+        n: "VeryFB 视频下载",
+        u: "https://video.veryfb.com/",
+        i: "📥",
+        d: "FB/IG 高清视频下载"
+      }
+    ]
+  },
+  {
+    t: "素材库",
+    items: [
+      {
+        n: "Pixabay",
+        u: "https://pixabay.com/",
+        i: "🖼️",
+        d: "免费图片/视频素材"
+      },
+      {
+        n: "Freepik 视频",
+        u: "https://www.freepik.com/videos",
+        i: "🎞️",
+        d: "免费/付费视频素材"
+      },
+      {
+        n: "Pexels",
+        u: "https://www.pexels.com/",
+        i: "🖼️",
+        d: "高质量免费图片/视频"
+      },
+      {
+        n: "Unsplash",
+        u: "https://unsplash.com/",
+        i: "🖼️",
+        d: "高质量免费图片"
+      },
+      {
+        n: "Videezy",
+        u: "https://www.videezy.com/",
+        i: "🎞️",
+        d: "免费HD视频素材"
+      },
+      {
+        n: "Videvo",
+        u: "https://www.videvo.net/",
+        i: "🎞️",
+        d: "免费视频素材"
+      },
+      {
+        n: "MFSC123 免费商用素材",
+        u: "https://www.mfsc123.com/",
+        i: "📁"
+      }
+    ]
+  },
+  {
+    t: "多媒体处理与创作辅助",
+    items: [
+      {
+        n: "NotebookLM 去水印",
+        u: "https://www.slidedeckcleaner.com/",
+        i: "🚿"
+      },
+      {
+        n: "Gemini 去水印",
+        u: "https://banana.ovo.re/",
+        i: "🍌"
+      },
+      {
+        n: "视频图片 MD5 修改",
+        u: "https://www.strerr.com/cn/md5_edit.html",
+        i: "🔑"
+      },
+      {
+        n: "ElevenLabs AI 语音",
+        u: "https://elevenlabs.io/",
+        i: "🎙️"
+      },
+      {
+        n: "Socialblade 数据",
+        u: "https://socialblade.com/",
+        i: "📉"
+      },
+      {
+        n: "在线工具箱 (tool.lu)",
+        u: "https://tool.lu/",
+        i: "🧰"
+      },
+      {
+        n: "TOOLFK 在线工具箱",
+        u: "https://www.toolfk.com/zh-cn/",
+        i: "🧰"
+      },
+      {
+        n: "世界时区 (时间网)",
+        u: "http://www.shijian.cc/shiqu/",
+        i: "⏰"
+      },
+      {
+        n: "VClock 当前时间",
+        u: "https://vclock.com/time/",
+        i: "⏰"
+      },
+      {
+        n: "博海IDC",
+        u: "https://f.boheidc.cn/",
+        i: "🌐"
+      },
+      {
+        n: "博海IDC 登录",
+        u: "https://f.boheidc.cn/login",
+        i: "🔐"
+      },
+      {
+        n: "RiskBird",
+        u: "https://riskbird.com/",
+        i: "⚠️"
+      }
+    ]
+  },
+  {
+    t: "音频工具",
+    items: [
+      {
+        n: "AUDTools",
+        u: "https://www.audtools.com/",
+        i: "🎧",
+        d: "音频处理/转换/下载"
+      },
+      {
+        n: "AudTools - FB兴趣词查询",
+        u: "https://www.audtools.com/nwords",
+        i: "🔎",
+        d: "Facebook 兴趣词查询"
+      }
+    ]
+  },
+  {
+    t: "代理 IP / 住宅 IP",
+    items: [
+      {
+        n: "Lycheeip",
+        u: "https://www.lycheeip.com/ip/static",
+        i: "🌐",
+        d: "海外原生静态/动态住宅IP"
+      },
+      {
+        n: "Ip2up",
+        u: "https://www.ip2up.com/",
+        i: "🌐",
+        d: "高性价比住宅代理"
+      },
+      {
+        n: "快乐小鸟",
+        u: "https://muhuaqingfang.top/",
+        i: "🐦"
+      },
+      {
+        n: "V2ray 搭建教程 (GitHub)",
+        u: "https://github.com/uyez/v2ray/releases/tag/v2ray",
+        i: "📦"
+      },
+      {
+        n: "小白搭建节点教程 (豌豆)",
+        u: "https://wandou.eu.org/archives/326",
+        i: "📦"
+      }
+    ]
+  },
+  {
+    t: "Track 追踪器",
+    items: [
+      {
+        n: "BeMob",
+        u: "https://bemob.com/",
+        i: "📈"
+      },
+      {
+        n: "Keitaro",
+        u: "https://keitaro.io/",
+        i: "🎯"
+      },
+      {
+        n: "Ad Networks 目录",
+        u: "https://sourceforge.net/software/ad-networks/",
+        i: "🌐"
+      },
+      {
+        n: "Amazon Web Services",
+        u: "https://aws.amazon.com/",
+        i: "☁️"
+      },
+      {
+        n: "Dashboard - MaxConv",
+        u: "https://maxconv.com/",
+        i: "🚀"
+      },
+      {
+        n: "WhiteTDS 云追踪器",
+        u: "https://whitetds.com/",
+        i: "🛡️"
+      },
+      {
+        n: "WeCanTrack",
+        u: "https://wecantrack.com/",
+        i: "🕵️"
+      }
+    ]
+  },
+  {
+    t: "广告联盟 / 流量平台",
+    items: [
+      {
+        n: "Adsterra",
+        u: "https://adsterra.com/",
+        i: "📢",
+        d: "全球广告联盟/流量变现"
+      },
+      {
+        n: "PopCash",
+        u: "https://popcash.net/",
+        i: "📢",
+        d: "Pop流量广告平台"
+      },
+      {
+        n: "CPX24",
+        u: "https://cpx24.net/",
+        i: "📢",
+        d: "广告联盟/变现平台"
+      },
+      {
+        n: "PropellerAds",
+        u: "https://propellerads.com/",
+        i: "📢",
+        d: "自助广告平台/流量变现"
+      },
+      {
+        n: "RollerAds",
+        u: "https://rollerads.com/",
+        i: "📢",
+        d: "Push/弹窗广告平台"
+      },
+      {
+        n: "Tacolo",
+        u: "https://tacolo.co/",
+        i: "📢",
+        d: "广告联盟/效果营销"
+      },
+      {
+        n: "MONDIAD",
+        u: "https://mondiad.com/",
+        i: "📢",
+        d: "程序化广告平台"
+      },
+      {
+        n: "Push.House",
+        u: "https://push.house/",
+        i: "📢",
+        d: "Push通知广告平台"
+      },
+      {
+        n: "ExoClick",
+        u: "https://www.exoclick.com/",
+        i: "📢",
+        d: "广告联盟/成人流量平台"
+      }
+    ]
+  },
+  {
+    t: "账号资源与交易市场",
+    items: [
+      {
+        n: "FB 账号购买 - 亮亮",
+        u: "https://fbliang88888.com/",
+        i: "🛒"
+      },
+      {
+        n: "Faceblue 8",
+        u: "https://faceblue8.com/",
+        i: "📘"
+      },
+      {
+        n: "Faceblue 9",
+        u: "https://faceblue9.com/",
+        i: "📘"
+      },
+      {
+        n: "FB 登录资源",
+        u: "https://fbdlz777.com/",
+        i: "🏪"
+      },
+      {
+        n: "FB 跨境账号",
+        u: "https://fbkuajing.com/",
+        i: "🌍"
+      },
+      {
+        n: "AC 账号商城",
+        u: "https://acaaaa.com/",
+        i: "💎"
+      },
+      {
+        n: "XH FB 专业版",
+        u: "https://xhfb.pro/",
+        i: "🔥"
+      },
+      {
+        n: "BulkAcc 批发",
+        u: "https://bulkacc.com/",
+        i: "📦"
+      },
+      {
+        n: "Socnet SMM Panel",
+        u: "https://smm.socnet.pro/",
+        i: "🚀"
+      },
+      {
+        n: "Socnet BGNG",
+        u: "https://socnet.bgng.io/",
+        i: "🛰️"
+      },
+      {
+        n: "GoSplit 订阅拼车",
+        u: "https://www.gosplit.com/marketplace",
+        i: "✂️"
+      },
+      {
+        n: "G2G Marketplace",
+        u: "https://www.g2g.com/",
+        i: "🎮"
+      },
+      {
+        n: "Z2U 交易平台",
+        u: "https://www.z2u.com/",
+        i: "🔄"
+      },
+      {
+        n: "AccsMarket",
+        u: "https://accsmarket.com/",
+        i: "🏦"
+      },
+      {
+        n: "闲鱼",
+        u: "https://www.goofish.com/",
+        i: "🐟"
+      },
+      {
+        n: "跨贸号铺 (facebook123)",
+        u: "https://www.facebook123.com/",
+        i: "📧",
+        d: "Outlook/Hotmail/推特账号批发"
+      }
+    ]
+  },
+  {
+    t: "邮箱 / 账号购买",
+    items: [
+      {
+        n: "圣彼得堡黄页 YP.RU",
+        u: "https://www.yp.ru/",
+        i: "📒"
+      }
+    ]
+  },
+  {
+    t: "IP 环境与风控检测",
+    items: [
+      {
+        n: "Ping0.cc",
+        u: "https://ping0.cc/",
+        i: "🛡️",
+        d: "检测 IP 类型、风控值、原生 IP 深度识别"
+      },
+      {
+        n: "Scamalytics",
+        u: "https://scamalytics.com/",
+        i: "🛡️",
+        d: "Fraud Score 欺诈分查询，检测 IP 纯净性"
+      },
+      {
+        n: "IPLark",
+        u: "https://iplark.com/",
+        i: "🛡️",
+        d: "IP 标签查看，识别纯净性与类型"
+      },
+      {
+        n: "Ipinfo.io",
+        u: "https://ipinfo.io/",
+        i: "🛡️",
+        d: "查看 ASN type 属性（机房 vs 住宅）"
+      },
+      {
+        n: "IP检测网",
+        u: "https://ipjiance.com/",
+        i: "🛡️",
+        d: "综合检测报告，侧重类型与纯净度"
+      },
+      {
+        n: "Whoer.net",
+        u: "https://whoer.net/",
+        i: "🛡️",
+        d: "检查黑名单与匿名程度"
+      },
+      {
+        n: "Baiz.ai",
+        u: "https://baiz.ai/ip-checker",
+        i: "🛡️",
+        d: "FB 账户环境及 IP 综合检测"
+      }
+    ]
+  },
+  {
+    t: "临时邮箱 (Temp Mail)",
+    items: [
+      {
+        n: "Generator Email",
+        u: "https://generator.email/",
+        i: "📧",
+        d: "生成临时电子邮件地址，绕过垃圾邮件"
+      },
+      {
+        n: "Fvia Inboxes",
+        u: "https://fviainboxes.com/",
+        i: "📧",
+        d: "跨境常用的临时邮件接收平台"
+      },
+      {
+        n: "1secMail",
+        u: "https://www.1secmail.com/",
+        i: "📧",
+        d: "简洁高效的秒级临时邮箱"
+      }
+    ]
+  },
+  {
+    t: "企业邮箱与验证",
+    items: [
+      {
+        n: "MyEmailVerifier",
+        u: "https://myemailverifier.com/",
+        i: "✅",
+        d: "邮箱地址验证"
+      }
+    ]
+  },
+  {
+    t: "身份信息与 SSN",
+    items: [
+      {
+        n: "好维持(Haoweichi)",
+        u: "https://www.haoweichi.com/",
+        i: "👤",
+        d: "美国身份信息生成、SSN 校验及资料参考"
+      },
+      {
+        n: "多国地址生成器",
+        u: "https://duoguodizhi.com/",
+        i: "👤",
+        d: "美国身份信息生成、SSN 校验及资料参考"
+      },
+      {
+        n: "FauxID",
+        u: "https://fauxid.com/fake-name-generator",
+        i: "👤",
+        d: "虚拟身份、随机姓名及详细背景资料生成"
+      },
+      {
+        n: "美国地址生成器",
+        u: "https://www.meiguodizhi.com/",
+        i: "👤",
+        d: "快速生成随机美国各州地址信息"
+      },
+      {
+        n: "Melissa SSN",
+        u: "https://lookups.melissa.com/home/ssn/",
+        i: "👤",
+        d: "付费高级查询，官方级数据库，准确度高"
+      },
+      {
+        n: "SSN Verify",
+        u: "https://www.ssn-verify.com/",
+        i: "👤",
+        d: "免费 SSN 查询校验（仅供逻辑参考）"
+      }
+    ]
+  },
+  {
+    t: "短信接码平台",
+    items: [
+      {
+        n: "鲁班接码",
+        u: "http://lubansms.com/",
+        i: "💬",
+        d: "国内常用的多国号码接码平台"
+      },
+      {
+        n: "PingMe",
+        u: "https://messages.pingme.tel/",
+        i: "💬",
+        d: "在线验证码接收及临时虚拟号服务"
+      },
+      {
+        n: "SMS-Man",
+        u: "https://sms-man.com/",
+        i: "💬",
+        d: "在线接码/虚拟号码"
+      }
+    ]
+  },
+  {
+    t: "返利 / 优惠券",
+    items: [
+      {
+        n: "ShopBack US",
+        u: "https://www.shopback.com/",
+        i: "💵"
+      },
+      {
+        n: "BeFrugal",
+        u: "https://www.befrugal.com/home/",
+        i: "💵",
+        d: "5000+ 商店返现"
+      },
+      {
+        n: "CashbackMonitor",
+        u: "https://www.cashbackmonitor.com/",
+        i: "💵",
+        d: "返现监控比价"
+      },
+      {
+        n: "CashbackMonitor - Michaels",
+        u: "https://www.cashbackmonitor.com/cashback-store/michaels/",
+        i: "💵"
+      },
+      {
+        n: "Active Junky",
+        u: "https://www.activejunky.com/",
+        i: "💵"
+      },
+      {
+        n: "RebatesMe",
+        u: "https://www.rebatesme.com/",
+        i: "💵"
+      },
+      {
+        n: "Extrabux",
+        u: "https://www.extrabux.com/",
+        i: "💵"
+      },
+      {
+        n: "TopCashback",
+        u: "https://www.topcashback.com/home/",
+        i: "💵"
+      },
+      {
+        n: "Coupert",
+        u: "https://www.coupert.com/",
+        i: "💵",
+        d: "优惠券/返现/比价助手"
+      },
+      {
+        n: "RetailMeNot",
+        u: "https://www.retailmenot.com/",
+        i: "💵"
+      },
+      {
+        n: "Opera Cashback",
+        u: "https://cashback.opera.com/us/",
+        i: "💵"
+      },
+      {
+        n: "55海淘",
+        u: "https://www.55haitao.com/",
+        i: "💵",
+        d: "海淘返利"
+      },
+      {
+        n: "55HaitaoShop",
+        u: "https://www.55haitaoshop.com/",
+        i: "💵",
+        d: "北美留学生网购指南"
+      },
+      {
+        n: "MaxRebates",
+        u: "https://www.maxrebates.com/",
+        i: "💵"
+      },
+      {
+        n: "Yazing (GotCashback)",
+        u: "https://www.gotcashback.com/Portals/yazing/",
+        i: "💵"
+      },
+      {
+        n: "Honey Explore",
+        u: "https://www.joinhoney.com/explore",
+        i: "💵"
+      },
+      {
+        n: "HooplaDoopla",
+        u: "https://hoopladoopla.com/home",
+        i: "💵"
+      },
+      {
+        n: "SimplyBestCoupons",
+        u: "https://www.simplybestcoupons.com/Categories/Pets/",
+        i: "💵"
+      },
+      {
+        n: "Cashbackholic",
+        u: "https://cashbackholic.com/",
+        i: "💵"
+      },
+      {
+        n: "MoneySavingExpert",
+        u: "https://www.moneysavingexpert.com/",
+        i: "💵"
+      }
+    ]
+  },
+  {
+    t: "落地页 / 邮件营销",
+    items: [
+      {
+        n: "PureLander",
+        u: "https://www.purelander.com/",
+        i: "📄",
+        d: "高转化 CPA 落地页"
+      },
+      {
+        n: "Benchmark Email",
+        u: "https://www.benchmarkemail.com/cn/pricing/",
+        i: "✉️",
+        d: "邮件营销"
+      }
+    ]
+  },
+  {
+    t: "VPS / 主机 / 域名",
+    items: [
+      {
+        n: "朝暮数据",
+        u: "https://www.zhaomu.com/",
+        i: "☁️",
+        d: "全球云服务器/VPS"
+      },
+      {
+        n: "雨云",
+        u: "https://www.rainyun.com/home",
+        i: "☁️",
+        d: "新一代云服务商"
+      },
+      {
+        n: "Bricks Builder",
+        u: "https://bricksbuilder.io/",
+        i: "🧱"
+      },
+      {
+        n: "Spaceship 域名",
+        u: "https://www.spaceship.com/",
+        i: "🚀"
+      },
+      {
+        n: "DataTool",
+        u: "https://www.datatool.vip/",
+        i: "🔧",
+        d: "数据工具(爬虫/分析)"
+      }
+    ]
+  },
+  {
+    t: "代发货 / 电商",
+    items: [
+      {
+        n: "Alibaba Dropshipping",
+        u: "https://www.alibaba.com/dropshipping/products?tracelog_source=alisaas",
+        i: "📦",
+        d: "代发货"
+      }
+    ]
+  },
+  {
+    t: "办公协作",
+    items: [
+      {
+        n: "Denote",
+        u: "https://denote.net/cn",
+        i: "📝",
+        d: "数字笔记/免费创意广告资料库"
+      }
+    ]
+  },
+  {
+    t: "搜索工具",
+    items: [
+      {
+        n: "Yandex",
+        u: "https://yandex.com/",
+        i: "🔍",
+        d: "俄罗斯搜索引擎/图片"
+      }
+    ]
+  },
+  {
+    t: "综合业务辅助",
+    items: [
+      {
+        n: "DeepL",
+        u: "https://www.deepl.com/translator",
+        i: "🌐",
+        d: "高精度 AI 翻译工具，跨境文案必备"
+      },
+      {
+        n: "DeepL (EN)",
+        u: "https://www.deepl.com/en/translator",
+        i: "🌐"
+      },
+      {
+        n: "Bin Checker",
+        u: "https://www.bincodes.com/bin-checker/",
+        i: "💳",
+        d: "查询信用卡 BIN 信息、发卡行及卡种"
+      },
+      {
+        n: "Whois 查询",
+        u: "https://www.whois.com/",
+        i: "🔍",
+        d: "查询域名所有者、注册商及到期时间"
+      },
+      {
+        n: "VMLogin 资料",
+        u: "https://www.vmlogin.cc/blog/137.html",
+        i: "🧩",
+        d: "指纹浏览器防关联及养号技术参考"
+      },
+      {
+        n: "WaytoAGI",
+        u: "https://www.waytoagi.com/zh",
+        i: "🧠",
+        d: "AI 知识库"
+      }
+    ]
+  }
+];
+
+const main = document.getElementById('main');
+const side = document.getElementById('side');
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+let total = 0;
+const sideLinks = [];
+
+DATA.forEach((sec,si)=>{
+  total += sec.items.length;
+
+  const a = document.createElement('a');
+  a.href = '#sec'+si;
+  a.dataset.si = si;
+  a.innerHTML = `<span class="lbl">${esc(sec.t.replace(/\s*\(.*?\)/,''))}</span><span class="n">${sec.items.length}</span>`;
+  side.appendChild(a);
+  sideLinks[si] = a;
+
+  const s = document.createElement('section');
+  s.className = 'section'; s.id = 'sec'+si;
+  s.innerHTML = `<div class="sec-title">${esc(sec.t)}<span class="cnt">${sec.items.length}</span></div>`;
+  const g = document.createElement('div'); g.className='grid';
+  sec.items.forEach(it=>{
+    let host=''; try{host=new URL(it.u).hostname.replace(/^www\./,'');}catch(e){host=it.u;}
+    const card = document.createElement('a');
+    card.className='card'; card.href=it.u; card.target='_blank'; card.rel='noopener';
+    card.dataset.key = (it.n+' '+(it.d||'')+' '+host).toLowerCase();
+    const emoji = it.i || '🔗';
+    const icoHtml = `<span class="ico emo"${host?` data-host="${esc(host)}"`:''}>${emoji}</span>`;
+    card.innerHTML = `<div class="name">${icoHtml}<span class="t">${esc(it.n)}</span></div>`+
+      (it.d?`<div class="desc">${esc(it.d)}</div>`:'')+
+      `<div class="host">${esc(host)}</div>`;
+    g.appendChild(card);
+  });
+  s.appendChild(g);
+  main.appendChild(s);
+});
+document.getElementById('total').textContent = total;
+document.getElementById('total2').textContent = total;
+document.getElementById('shown').textContent = DATA.length;
+
+// 搜索
+const q = document.getElementById('q');
+const empty = document.getElementById('empty');
+const clearBtn = document.getElementById('clear');
+const kbd = document.getElementById('kbd');
+function runSearch(){
+  const kw = q.value.trim().toLowerCase();
+  clearBtn.style.display = kw ? 'block' : 'none';
+  kbd.style.display = kw ? 'none' : '';
+  let any=false;
+  document.querySelectorAll('.section').forEach((sec,si)=>{
+    let shown=0;
+    sec.querySelectorAll('.card').forEach(c=>{
+      const ok = !kw || c.dataset.key.includes(kw);
+      c.style.display = ok?'':'none';
+      if(ok) shown++;
+    });
+    sec.style.display = shown?'':'none';
+    if(sideLinks[si]) sideLinks[si].classList.toggle('dim', kw && !shown);
+    if(shown) any=true;
+  });
+  empty.style.display = any?'none':'block';
+}
+q.addEventListener('input', runSearch);
+clearBtn.addEventListener('click', ()=>{ q.value=''; runSearch(); q.focus(); });
+
+// 键盘：/ 或 Ctrl/Cmd+K 聚焦搜索；Esc 清除
+document.addEventListener('keydown', e=>{
+  if((e.key==='/'|| ((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')) && document.activeElement!==q){
+    e.preventDefault(); q.focus();
+  } else if(e.key==='Escape' && document.activeElement===q){
+    q.value=''; runSearch(); q.blur();
+  }
+});
+
+// 侧栏当前分类高亮
+const sections = [...document.querySelectorAll('.section')];
+const io = new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){
+      const si = en.target.id.replace('sec','');
+      sideLinks.forEach(l=>l.classList.remove('active'));
+      if(sideLinks[si]){ sideLinks[si].classList.add('active');
+        sideLinks[si].scrollIntoView({block:'nearest'}); }
+    }
+  });
+},{rootMargin:'-120px 0px -70% 0px',threshold:0});
+sections.forEach(s=>io.observe(s));
+
+// 回到顶部
+const toTop = document.getElementById('totop');
+addEventListener('scroll', ()=>{ toTop.classList.toggle('show', scrollY>600); });
+toTop.addEventListener('click', ()=> scrollTo({top:0,behavior:'smooth'}));
+
+// 渐进式 favicon：接近视口才后台抓取，成功替换 emoji，失败保持原样
+const favIO = new IntersectionObserver((ents,obs)=>{
+  ents.forEach(en=>{
+    if(!en.isIntersecting) return;
+    const span = en.target; obs.unobserve(span);
+    const host = span.dataset.host; if(!host) return;
+    const probe = new Image();
+    probe.onload = ()=>{
+      if(probe.naturalWidth===0) return;
+      const el=document.createElement('img'); el.className='ico'; el.alt=''; el.decoding='async'; el.src=probe.src;
+      span.replaceWith(el);
+    };
+    probe.src = 'https://icons.duckduckgo.com/ip3/'+host+'.ico';
+  });
+},{rootMargin:'300px'});
+document.querySelectorAll('.ico.emo[data-host]').forEach(s=>favIO.observe(s));
+</script>
+</body>
+</html>
